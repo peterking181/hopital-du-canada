@@ -1,0 +1,67 @@
+@model IEnumerable<HospitalNLH.Models.Doctor>
+@{ ViewData["Title"] = "Doctors"; ViewData["Breadcrumb"] = "Doctors"; }
+
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-user-md me-2 text-primary"></i>Doctors</h1>
+        <p class="page-subtitle">@Model.Count() doctor(s)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Add Doctor
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header px-4 py-3">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control search-bar"
+                   placeholder="Search by name or specialty..." />
+            <button type="submit" class="btn btn-outline-primary"><i class="fas fa-search"></i></button>
+            @if (!string.IsNullOrEmpty(ViewBag.Search as string))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            }
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Specialty</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@d.Id</td>
+                        <td class="fw-semibold">@d.FullName</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(d.Specialite))
+                            {
+                                <span class="badge bg-light text-dark border">@d.Specialite</span>
+                            }
+                            else { <span class="text-muted">—</span> }
+                        </td>
+                        <td>@(d.Telephone ?? "—")</td>
+                        <td class="text-muted small">@(d.Email ?? "—")</td>
+                        <td class="text-center">
+                            <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-outline-info me-1"><i class="fas fa-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-edit"></i></a>
+                            <a asp-action="Delete" asp-route-id="@d.Id" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-5">No doctors found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

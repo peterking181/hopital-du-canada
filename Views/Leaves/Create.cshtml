@@ -1,0 +1,43 @@
+@model HospitalNLH.Models.Leave
+@{ ViewData["Title"] = "New Leave Request"; ViewData["Breadcrumb"] = "Leaves / New"; }
+
+<div class="page-header">
+    <h1><i class="fas fa-calendar-plus me-2 text-primary"></i>New Leave Request</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+</div>
+
+<div class="card" style="max-width:550px">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="DoctorId" class="form-label">Doctor *</label>
+                    <select asp-for="DoctorId" asp-items="ViewBag.DoctorList" class="form-select">
+                        <option value="">— Select Doctor —</option>
+                    </select>
+                    <span asp-validation-for="DoctorId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DateDebut" class="form-label">Start Date *</label>
+                    <input asp-for="DateDebut" class="form-control" type="date" />
+                    <span asp-validation-for="DateDebut" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DateFin" class="form-label">End Date *</label>
+                    <input asp-for="DateFin" class="form-control" type="date" />
+                    <span asp-validation-for="DateFin" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Raison" class="form-label">Reason</label>
+                    <textarea asp-for="Raison" class="form-control" rows="3" placeholder="Reason for leave..."></textarea>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-paper-plane me-2"></i>Submit Request</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

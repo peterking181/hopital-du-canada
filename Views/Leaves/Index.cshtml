@@ -1,0 +1,84 @@
+@model IEnumerable<HospitalNLH.Models.Leave>
+@{ ViewData["Title"] = "Leave Requests"; ViewData["Breadcrumb"] = "Leave Requests"; }
+
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-calendar-times me-2 text-primary"></i>Leave Requests</h1>
+        <p class="page-subtitle">@Model.Count() request(s)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus me-2"></i>New Request</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Doctor</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Days</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <th class="text-center">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@l.Id</td>
+                        <td class="fw-semibold">@(l.Doctor?.FullName ?? "—")</td>
+                        <td>@l.DateDebut.ToString("MM/dd/yyyy")</td>
+                        <td>@l.DateFin.ToString("MM/dd/yyyy")</td>
+                        <td>
+                            <span class="badge bg-light text-dark border">@l.DurationDays day(s)</span>
+                        </td>
+                        <td class="text-muted">@(l.Raison ?? "—")</td>
+                        <td><span class="badge-status badge-@l.Status.ToLower()">@l.Status</span></td>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <td class="text-center">
+                                @if (l.Status == "Pending")
+                                {
+                                    <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@l.Id" />
+                                        <input type="hidden" name="status" value="Approved" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success me-1" title="Approve">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                    <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@l.Id" />
+                                        <input type="hidden" name="status" value="Rejected" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger me-1" title="Reject">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                }
+                                <form asp-action="Delete" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@l.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Delete"
+                                            onclick="return confirm('Delete this leave request?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-5">No leave requests.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

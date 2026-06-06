@@ -1,0 +1,88 @@
+@model IEnumerable<HospitalNLH.Models.Consultation>
+@{ ViewData["Title"] = "Consultations"; ViewData["Breadcrumb"] = "Consultations"; }
+
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-stethoscope me-2 text-primary"></i>Consultations</h1>
+        <p class="page-subtitle">@Model.Count() consultation(s)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Schedule</a>
+</div>
+
+<div class="card">
+    <div class="card-header px-4 py-3">
+        <form method="get" class="d-flex gap-2 align-items-center flex-wrap">
+            <label class="text-muted small me-1">Filter by date:</label>
+            <input type="date" name="date" value="@ViewBag.FilterDate" class="form-control" style="width:170px" />
+            <button type="submit" class="btn btn-outline-primary"><i class="fas fa-filter"></i></button>
+            @if (!string.IsNullOrEmpty(ViewBag.FilterDate as string))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            }
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date & Time</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@c.Id</td>
+                        <td>@c.DateConsultation.ToString("MM/dd HH:mm")</td>
+                        <td class="fw-semibold"><a asp-controller="Patients" asp-action="Details" asp-route-id="@c.PatientId">@(c.Patient?.FullName)</a></td>
+                        <td class="text-muted small">@(c.Doctor?.FullName)</td>
+                        <td>@(c.Motif ?? "—")</td>
+                        <td><span class="badge-status badge-@c.Status.ToLower()">@c.Status</span></td>
+                        <td class="text-center">
+                            @if (c.Status == "Scheduled")
+                            {
+                                <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <input type="hidden" name="status" value="Completed" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success me-1" title="Mark Complete">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </form>
+                                <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <input type="hidden" name="status" value="Cancelled" />
+                                    <button type="submit" class="btn btn-sm btn-outline-warning me-1" title="Cancel">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+                            }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <form asp-action="Delete" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"
+                                            onclick="return confirm('Delete this consultation?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-5">No consultations found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

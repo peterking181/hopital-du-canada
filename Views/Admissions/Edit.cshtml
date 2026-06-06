@@ -1,0 +1,68 @@
+@model HospitalNLH.Models.Admission
+@{ ViewData["Title"] = "Edit Admission"; ViewData["Breadcrumb"] = "Admissions / Edit"; }
+
+<div class="page-header">
+    <h1><i class="fas fa-edit me-2 text-primary"></i>Edit Admission #@Model.Id</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+</div>
+
+<div class="card" style="max-width:750px">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="PatientId" class="form-label">Patient *</label>
+                    <select asp-for="PatientId" asp-items="ViewBag.PatientList" class="form-select"></select>
+                    <span asp-validation-for="PatientId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DoctorId" class="form-label">Doctor</label>
+                    <select asp-for="DoctorId" asp-items="ViewBag.DoctorList" class="form-select">
+                        <option value="">— None —</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="BedId" class="form-label">Bed</label>
+                    <select asp-for="BedId" asp-items="ViewBag.BedList" class="form-select">
+                        <option value="">— None —</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DateAdmission" class="form-label">Admission Date</label>
+                    <input asp-for="DateAdmission" class="form-control" type="date" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DateChirurgie" class="form-label">Surgery Date</label>
+                    <input asp-for="DateChirurgie" class="form-control" type="date" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DateConge" class="form-label">Discharge Date</label>
+                    <input asp-for="DateConge" class="form-control" type="date" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="ChirurgieProgramme" class="form-label">Surgery Name</label>
+                    <input asp-for="ChirurgieProgramme" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <div class="d-flex gap-4">
+                        <div class="form-check form-switch">
+                            <input asp-for="Televiseur" class="form-check-input" role="switch" />
+                            <label asp-for="Televiseur" class="form-check-label">TV in room</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input asp-for="Telephone" class="form-check-input" role="switch" />
+                            <label asp-for="Telephone" class="form-check-label">Phone in room</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-2"></i>Update</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

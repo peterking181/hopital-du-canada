@@ -1,0 +1,72 @@
+@model HospitalNLH.ViewModels.StaffViewModel
+@{ ViewData["Title"] = "Edit Staff"; ViewData["Breadcrumb"] = "Administration / Staff / Edit"; }
+
+<div class="page-header">
+    <h1><i class="fas fa-user-edit me-2 text-primary"></i>Edit Staff Member</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+</div>
+
+<div class="card" style="max-width:620px">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="Id" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="FullName" class="form-label">Full Name *</label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Username" class="form-label">Username *</label>
+                    <input asp-for="Username" class="form-control" />
+                    <span asp-validation-for="Username" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Password" class="form-label">New Password</label>
+                    <input asp-for="Password" type="password" class="form-control" placeholder="Leave blank to keep current" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Role" class="form-label">Role *</label>
+                    <select asp-for="Role" class="form-select" id="roleSelect">
+                        <option value="Nurse">Nurse</option>
+                        <option value="Doctor">Doctor</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+                <div class="col-md-6 d-flex align-items-end pb-1">
+                    <div class="form-check">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsActive" class="form-check-label">Active Account</label>
+                    </div>
+                </div>
+                <div class="col-12" id="doctorLinkSection" style="display:none">
+                    <label asp-for="DoctorId" class="form-label">Link to Doctor Profile</label>
+                    <select asp-for="DoctorId" asp-items="ViewBag.DoctorList" class="form-select">
+                        <option value="">— None —</option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const roleSelect = document.getElementById('roleSelect');
+    const doctorSection = document.getElementById('doctorLinkSection');
+    function toggleDoctor() {
+        doctorSection.style.display = roleSelect.value === 'Doctor' ? '' : 'none';
+    }
+    roleSelect.addEventListener('change', toggleDoctor);
+    toggleDoctor();
+</script>
+}

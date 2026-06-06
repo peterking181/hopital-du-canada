@@ -1,0 +1,82 @@
+@model IEnumerable<HospitalNLH.Models.Patient>
+@{ ViewData["Title"] = "Patients"; ViewData["Breadcrumb"] = "Patients"; }
+
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-user-injured me-2 text-primary"></i>Patients</h1>
+        <p class="page-subtitle">@Model.Count() patient(s) found</p>
+    </div>
+    @if (User.IsInRole("Admin") || User.IsInRole("Doctor"))
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>New Patient
+        </a>
+    }
+</div>
+
+<div class="card">
+    <div class="card-header px-4 py-3">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control search-bar"
+                   placeholder="Search by name, NSS or phone..." />
+            <button type="submit" class="btn btn-outline-primary">
+                <i class="fas fa-search"></i>
+            </button>
+            @if (!string.IsNullOrEmpty(ViewBag.Search as string))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            }
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>NSS</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Insurance</th>
+                    <th>DOB</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@p.Id</td>
+                        <td class="fw-semibold">@p.FullName</td>
+                        <td class="text-muted">@(p.NSS ?? "—")</td>
+                        <td>@(p.Telephone ?? "—")</td>
+                        <td>@(p.Ville ?? "—")</td>
+                        <td>@(p.Insurance?.NomCieAss ?? "—")</td>
+                        <td class="text-muted">@(p.DateNaissance?.ToString("yyyy-MM-dd") ?? "—")</td>
+                        <td class="text-center">
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-info me-1" title="Details">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Doctor"))
+                            {
+                                <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-5">No patients found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

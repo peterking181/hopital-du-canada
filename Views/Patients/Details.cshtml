@@ -1,0 +1,101 @@
+@model HospitalNLH.Models.Patient
+@{ ViewData["Title"] = Model.FullName; ViewData["Breadcrumb"] = "Patients / Details"; }
+
+<div class="page-header">
+    <h1><i class="fas fa-user-injured me-2 text-primary"></i>@Model.FullName</h1>
+    <div class="d-flex gap-2">
+        @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header px-4 py-3 fw-semibold">
+                <i class="fas fa-id-card text-primary me-2"></i>Patient Information
+            </div>
+            <div class="card-body px-4">
+                <table class="table table-borderless table-sm mb-0">
+                    <tr><th class="text-muted fw-normal" style="width:140px">Patient ID</th><td>#@Model.Id</td></tr>
+                    <tr><th class="text-muted fw-normal">Full Name</th><td class="fw-semibold">@Model.FullName</td></tr>
+                    <tr><th class="text-muted fw-normal">Date of Birth</th><td>@(Model.DateNaissance?.ToString("MMMM d, yyyy") ?? "—")</td></tr>
+                    <tr><th class="text-muted fw-normal">NSS</th><td>@(Model.NSS ?? "—")</td></tr>
+                    <tr><th class="text-muted fw-normal">Phone</th><td>@(Model.Telephone ?? "—")</td></tr>
+                    <tr><th class="text-muted fw-normal">Address</th><td>@(Model.Adresse ?? "—")</td></tr>
+                    <tr><th class="text-muted fw-normal">City</th><td>@(Model.Ville ?? "—")</td></tr>
+                    <tr><th class="text-muted fw-normal">Province</th><td>@(Model.Province ?? "—")</td></tr>
+                    <tr><th class="text-muted fw-normal">Insurance</th><td>@(Model.Insurance?.NomCieAss ?? "None")</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card mb-4">
+            <div class="card-header px-4 py-3 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold"><i class="fas fa-bed text-orange me-2"></i>Admissions (@Model.Admissions.Count)</span>
+                @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+                {
+                    <a asp-controller="Admissions" asp-action="Create" class="btn btn-sm btn-outline-primary">+ New</a>
+                }
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Date</th><th>Doctor</th><th>Discharge</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (var a in Model.Admissions.OrderByDescending(x => x.DateAdmission))
+                        {
+                            <tr>
+                                <td>@(a.DateAdmission?.ToString("MM/dd/yyyy") ?? "—")</td>
+                                <td class="text-muted small">@(a.Doctor?.FullName ?? "N/A")</td>
+                                <td class="text-muted">@(a.DateConge?.ToString("MM/dd/yyyy") ?? "—")</td>
+                                <td>
+                                    @if (a.IsActive)
+                                    { <span class="badge-status badge-active">Active</span> }
+                                    else
+                                    { <span class="badge-status badge-discharged">Discharged</span> }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Admissions.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3">No admissions</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header px-4 py-3 fw-semibold">
+                <i class="fas fa-stethoscope text-purple me-2"></i>Consultations (@Model.Consultations.Count)
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Date</th><th>Doctor</th><th>Reason</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.Consultations.OrderByDescending(x => x.DateConsultation))
+                        {
+                            <tr>
+                                <td>@c.DateConsultation.ToString("MM/dd HH:mm")</td>
+                                <td class="text-muted small">@(c.Doctor?.FullName ?? "N/A")</td>
+                                <td>@(c.Motif ?? "—")</td>
+                                <td><span class="badge-status badge-@c.Status.ToLower()">@c.Status</span></td>
+                            </tr>
+                        }
+                        @if (!Model.Consultations.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3">No consultations</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

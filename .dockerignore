@@ -1,0 +1,12 @@
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+.git/
+.gitignore
+.vs/
+**/.DS_Store
+**/Thumbs.db
+README.md
+CLAUDE.md

@@ -1,0 +1,22 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+
+## SQLite database (dev only — production uses PostgreSQL on Railway)
+*.db
+*.db-shm
+*.db-wal
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Secrets / env overrides (never commit)
+.env
+.env.*
+appsettings.Local.json
+appsettings.Secrets.json

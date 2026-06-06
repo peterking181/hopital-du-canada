@@ -1,0 +1,67 @@
+@model IEnumerable<HospitalNLH.Models.AppUser>
+@{ ViewData["Title"] = "Staff"; ViewData["Breadcrumb"] = "Administration / Staff"; }
+
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-users-cog me-2 text-primary"></i>Staff Management</h1>
+        <p class="page-subtitle">@Model.Count() staff member(s)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-user-plus me-2"></i>Add Staff Member
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Doctor Profile</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@u.FullName</td>
+                        <td class="text-muted">@u.Username</td>
+                        <td>
+                            <span class="badge-status badge-@u.Role.ToLower()">@u.Role</span>
+                        </td>
+                        <td>@(u.Doctor?.FullName ?? "—")</td>
+                        <td>
+                            @if (u.IsActive)
+                            { <span class="badge-status badge-active"><i class="fas fa-circle me-1" style="font-size:.6rem"></i>Active</span> }
+                            else
+                            { <span class="badge-status badge-discharged"><i class="fas fa-circle me-1" style="font-size:.6rem"></i>Inactive</span> }
+                        </td>
+                        <td class="text-muted small">@u.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td class="text-center">
+                            <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form asp-action="Delete" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Remove @Html.Raw(u.FullName.Replace("'", "\\'")) from staff?')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-5">No staff members found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

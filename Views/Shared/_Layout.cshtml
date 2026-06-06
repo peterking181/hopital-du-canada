@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " — " : "")HOPITAL DU CANADA</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+</head>
+<body class="hospital-body">
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="d-flex flex-row-reverse" id="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar d-flex flex-column">
+            <div class="sidebar-brand">
+                <i class="fas fa-hospital-alt me-2"></i>
+                <span>HOPITAL DU CANADA</span>
+            </div>
+
+            <div class="sidebar-user">
+                <div class="avatar"><i class="fas fa-user-circle fa-2x"></i></div>
+                <div class="user-info">
+                    <div class="user-name">@User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value</div>
+                    <div class="user-role @(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value?.ToLower())">
+                        @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+                    </div>
+                </div>
+            </div>
+
+            <ul class="sidebar-nav flex-grow-1">
+                <li class="nav-section">Overview</li>
+                <li>
+                    <a asp-controller="Dashboard" asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                        <i class="fas fa-th-large"></i> Dashboard
+                    </a>
+                </li>
+
+                <li class="nav-section">Patients</li>
+                <li>
+                    <a asp-controller="Patients" asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Patients" ? "active" : "")">
+                        <i class="fas fa-user-injured"></i> Patients
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Admissions" asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Admissions" ? "active" : "")">
+                        <i class="fas fa-bed"></i> Admissions
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Consultations" asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Consultations" ? "active" : "")">
+                        <i class="fas fa-stethoscope"></i> Consultations
+                    </a>
+                </li>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-section">Staff</li>
+                    <li>
+                        <a asp-controller="Doctors" asp-action="Index"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctors" ? "active" : "")">
+                            <i class="fas fa-user-md"></i> Doctors
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Staff" asp-action="Index"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Staff" ? "active" : "")">
+                            <i class="fas fa-users-cog"></i> Staff Management
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Leaves" asp-action="Index"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Leaves" ? "active" : "")">
+                            <i class="fas fa-calendar-times"></i> Leave Requests
+                        </a>
+                    </li>
+                    <li class="nav-section">Administration</li>
+                    <li>
+                        <a asp-controller="Departments" asp-action="Index"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Departments" ? "active" : "")">
+                            <i class="fas fa-building"></i> Departments
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Beds" asp-action="Index"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Beds" ? "active" : "")">
+                            <i class="fas fa-procedures"></i> Beds
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Insurance" asp-action="Index"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Insurance" ? "active" : "")">
+                            <i class="fas fa-shield-alt"></i> Insurance
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-section">Leave</li>
+                    <li>
+                        <a asp-controller="Leaves" asp-action="Index"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Leaves" ? "active" : "")">
+                            <i class="fas fa-calendar-times"></i> My Leaves
+                        </a>
+                    </li>
+                }
+            </ul>
+
+            <div class="sidebar-footer">
+                <form asp-controller="Auth" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="logout-btn">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+
+        <!-- Page content -->
+        <div id="page-content-wrapper" class="flex-grow-1 d-flex flex-column">
+            <header class="topbar d-flex align-items-center px-4 position-relative">
+                <button class="sidebar-toggle me-3" id="sidebarToggle" title="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="d-flex gap-1 me-3">
+                    <button type="button" onclick="history.back()" class="btn btn-sm btn-outline-secondary" title="Go Back">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button type="button" onclick="history.forward()" class="btn btn-sm btn-outline-secondary" title="Go Forward">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <span class="position-absolute start-50 translate-middle-x pointer-events-none"
+                      style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:1rem;letter-spacing:.15em;background:linear-gradient(90deg,#3b82f6,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;">
+                    PROJECT C#
+                </span>
+                <nav aria-label="breadcrumb" class="flex-grow-1">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                        @if (ViewData["Breadcrumb"] != null)
+                        {
+                            <li class="breadcrumb-item active">@ViewData["Breadcrumb"]</li>
+                        }
+                    </ol>
+                </nav>
+                <span class="topbar-date text-muted small">
+                    <i class="fas fa-calendar me-1"></i> @DateTime.Now.ToString("MMMM dd, yyyy")
+                </span>
+            </header>
+
+            <main class="main-content flex-grow-1 p-4">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="text-center text-muted py-3 small border-top">
+                &copy; @DateTime.Now.Year Hopital du Canada &mdash; Medical Management System
+            </footer>
+        </div>
+    </div>
+}
+else
+{
+    @RenderBody()
+}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

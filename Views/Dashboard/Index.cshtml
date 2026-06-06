@@ -1,0 +1,164 @@
+@model HospitalNLH.ViewModels.DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; ViewData["Breadcrumb"] = "Dashboard"; }
+
+<div class="page-header mb-4">
+    <div>
+        <h1><i class="fas fa-th-large me-2 text-primary"></i>Dashboard</h1>
+        <p class="page-subtitle">Welcome back, @User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value</p>
+    </div>
+    <span class="badge bg-light text-dark border fw-normal">
+        <i class="fas fa-clock me-1"></i>@DateTime.Now.ToString("dddd, MMMM d")
+    </span>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-icon stat-blue"><i class="fas fa-user-injured"></i></div>
+            <div>
+                <div class="stat-label">Total Patients</div>
+                <div class="stat-value">@Model.TotalPatients</div>
+                <div class="stat-sub">Registered patients</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-icon stat-green"><i class="fas fa-user-md"></i></div>
+            <div>
+                <div class="stat-label">Doctors</div>
+                <div class="stat-value">@Model.TotalDoctors</div>
+                <div class="stat-sub">Medical staff</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-icon stat-orange"><i class="fas fa-bed"></i></div>
+            <div>
+                <div class="stat-label">Active Admissions</div>
+                <div class="stat-value">@Model.ActiveAdmissions</div>
+                <div class="stat-sub">Currently admitted</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-icon stat-purple"><i class="fas fa-stethoscope"></i></div>
+            <div>
+                <div class="stat-label">Today's Consultations</div>
+                <div class="stat-value">@Model.TodayConsultations</div>
+                <div class="stat-sub">Scheduled for today</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-icon stat-teal"><i class="fas fa-procedures"></i></div>
+            <div>
+                <div class="stat-label">Available Beds</div>
+                <div class="stat-value">@Model.AvailableBeds <span class="fs-6 text-muted fw-normal">/ @Model.TotalBeds</span></div>
+                <div class="stat-sub">Bed occupancy</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-icon stat-yellow"><i class="fas fa-calendar-times"></i></div>
+            <div>
+                <div class="stat-label">Pending Leaves</div>
+                <div class="stat-value">@Model.PendingLeaves</div>
+                <div class="stat-sub">Awaiting approval</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables Row -->
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-3 px-4">
+                <span><i class="fas fa-bed text-orange me-2"></i>Recent Admissions</span>
+                <a asp-controller="Admissions" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Department</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.RecentAdmissions)
+                        {
+                            <tr>
+                                <td class="fw-medium">@a.PatientName</td>
+                                <td class="text-muted">@a.DoctorName</td>
+                                <td>@a.Department</td>
+                                <td class="text-muted">@a.AdmissionDate.ToString("MMM d")</td>
+                                <td>
+                                    @if (a.IsActive)
+                                    {
+                                        <span class="badge-status badge-active">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-discharged">Discharged</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.RecentAdmissions.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">No admissions yet</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-3 px-4">
+                <span><i class="fas fa-stethoscope text-purple me-2"></i>Today's Schedule</span>
+                <a asp-controller="Consultations" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.TodaySchedule)
+                        {
+                            <tr>
+                                <td class="text-muted">@c.Time.ToString("HH:mm")</td>
+                                <td class="fw-medium">@c.PatientName</td>
+                                <td class="text-muted small">@c.DoctorName</td>
+                                <td>
+                                    <span class="badge-status badge-@c.Status.ToLower()">@c.Status</span>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.TodaySchedule.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">No consultations today</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+@model HospitalNLH.Models.Consultation
+@{ ViewData["Title"] = "Schedule Consultation"; ViewData["Breadcrumb"] = "Consultations / New"; }
+
+<div class="page-header">
+    <h1><i class="fas fa-stethoscope me-2 text-primary"></i>Schedule Consultation</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+</div>
+
+<div class="card" style="max-width:600px">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="PatientId" class="form-label">Patient *</label>
+                    <select asp-for="PatientId" asp-items="ViewBag.PatientList" class="form-select">
+                        <option value="">— Select Patient —</option>
+                    </select>
+                    <span asp-validation-for="PatientId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DoctorId" class="form-label">Doctor *</label>
+                    <select asp-for="DoctorId" asp-items="ViewBag.DoctorList" class="form-select">
+                        <option value="">— Select Doctor —</option>
+                    </select>
+                    <span asp-validation-for="DoctorId" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="DateConsultation" class="form-label">Date & Time *</label>
+                    <input asp-for="DateConsultation" class="form-control" type="datetime-local" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Motif" class="form-label">Reason</label>
+                    <input asp-for="Motif" class="form-control" placeholder="Chief complaint or reason for visit" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Notes" class="form-label">Notes</label>
+                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Additional notes..."></textarea>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-calendar-check me-2"></i>Schedule</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

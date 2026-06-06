@@ -1,0 +1,78 @@
+@model IEnumerable<HospitalNLH.Models.Admission>
+@{ ViewData["Title"] = "Admissions"; ViewData["Breadcrumb"] = "Admissions"; }
+
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-bed me-2 text-primary"></i>Admissions</h1>
+        <p class="page-subtitle">@Model.Count() admission(s)</p>
+    </div>
+    @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+    {
+        <a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus me-2"></i>New Admission</a>
+    }
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Bed / Dept</th>
+                    <th>Admitted</th>
+                    <th>Discharge</th>
+                    <th>Surgery</th>
+                    <th>Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@a.Id</td>
+                        <td class="fw-semibold">@(a.Patient?.FullName ?? "—")</td>
+                        <td class="text-muted small">@(a.Doctor?.FullName ?? "—")</td>
+                        <td>
+                            @if (a.Bed != null)
+                            {
+                                <span>@a.Bed.NumLit</span>
+                                @if (a.Bed.Department != null)
+                                { <span class="text-muted small d-block">@a.Bed.Department.NomDep</span> }
+                            }
+                            else { <span class="text-muted">—</span> }
+                        </td>
+                        <td>@(a.DateAdmission?.ToString("MM/dd/yyyy") ?? "—")</td>
+                        <td>@(a.DateConge?.ToString("MM/dd/yyyy") ?? "—")</td>
+                        <td class="text-muted">@(a.ChirurgieProgramme ?? "—")</td>
+                        <td>
+                            @if (a.IsActive)
+                            { <span class="badge-status badge-active">Active</span> }
+                            else
+                            { <span class="badge-status badge-discharged">Discharged</span> }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-info me-1"><i class="fas fa-eye"></i></a>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+                            {
+                                <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-edit"></i></a>
+                            }
+                            @if (User.IsInRole("Admin") && a.IsActive)
+                            {
+                                <a asp-action="Discharge" asp-route-id="@a.Id" class="btn btn-sm btn-outline-success" title="Discharge">
+                                    <i class="fas fa-door-open"></i>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-5">No admissions yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

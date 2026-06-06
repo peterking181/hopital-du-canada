@@ -1,0 +1,66 @@
+@model HospitalNLH.Models.Patient
+@{ ViewData["Title"] = "New Patient"; ViewData["Breadcrumb"] = "Patients / New"; }
+
+<div class="page-header">
+    <h1><i class="fas fa-user-plus me-2 text-primary"></i>New Patient</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+</div>
+
+<div class="card" style="max-width:800px">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Prenom" class="form-label">First Name *</label>
+                    <input asp-for="Prenom" class="form-control" />
+                    <span asp-validation-for="Prenom" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Nom" class="form-label">Last Name *</label>
+                    <input asp-for="Nom" class="form-control" />
+                    <span asp-validation-for="Nom" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DateNaissance" class="form-label">Date of Birth</label>
+                    <input asp-for="DateNaissance" class="form-control" type="date" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="NSS" class="form-label">Social Security #</label>
+                    <input asp-for="NSS" class="form-control" placeholder="123-45-6789" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Telephone" class="form-label">Phone</label>
+                    <input asp-for="Telephone" class="form-control" placeholder="+1 (555) 000-0000" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="InsuranceId" class="form-label">Insurance</label>
+                    <select asp-for="InsuranceId" asp-items="ViewBag.InsuranceList" class="form-select">
+                        <option value="">— None —</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Adresse" class="form-label">Address</label>
+                    <input asp-for="Adresse" class="form-control" />
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="Ville" class="form-label">City</label>
+                    <input asp-for="Ville" class="form-control" />
+                </div>
+                <div class="col-md-7">
+                    <label asp-for="Province" class="form-label">Province / State</label>
+                    <input asp-for="Province" class="form-control" />
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="fas fa-save me-2"></i>Save Patient
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

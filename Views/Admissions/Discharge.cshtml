@@ -1,0 +1,21 @@
+@model HospitalNLH.Models.Admission
+@{ ViewData["Title"] = "Discharge Patient"; }
+
+<div class="page-header">
+    <h1 class="text-success"><i class="fas fa-door-open me-2"></i>Discharge Patient</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+</div>
+
+<div class="card" style="max-width:500px">
+    <div class="card-body p-4 text-center">
+        <i class="fas fa-door-open fa-3x text-success mb-3"></i>
+        <h5>Discharge @Model.Patient?.FullName?</h5>
+        <p class="text-muted">The discharge date will be set to today and the bed will be marked as available.</p>
+        <form asp-action="Discharge" method="post" class="d-flex gap-2 justify-content-center mt-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-success px-4"><i class="fas fa-check me-2"></i>Confirm Discharge</button>
+            <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+        </form>
+    </div>
+</div>

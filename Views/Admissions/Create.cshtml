@@ -1,0 +1,126 @@
+@model HospitalNLH.Models.Admission
+@{ ViewData["Title"] = "New Admission"; ViewData["Breadcrumb"] = "Admissions / New"; }
+
+<div class="page-header">
+    <h1><i class="fas fa-bed me-2 text-primary"></i>New Admission</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+</div>
+
+<div class="card" style="max-width:750px">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="PatientId" class="form-label">Patient *</label>
+                    <select asp-for="PatientId" asp-items="ViewBag.PatientList" class="form-select">
+                        <option value="">— Select Patient —</option>
+                    </select>
+                    <span asp-validation-for="PatientId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DoctorId" class="form-label">Doctor</label>
+                    <select asp-for="DoctorId" asp-items="ViewBag.DoctorList" class="form-select">
+                        <option value="">— Select Doctor —</option>
+                    </select>
+                </div>
+
+                <!-- Bed Assignment -->
+                <div class="col-12">
+                    <div class="border rounded p-3 bg-light">
+                        <div class="mb-2 fw-semibold text-muted small text-uppercase">
+                            <i class="fas fa-procedures me-1"></i> Bed Assignment
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label asp-for="BedId" class="form-label">Select Existing Bed</label>
+                                <select asp-for="BedId" asp-items="ViewBag.BedList" class="form-select" id="bedSelect">
+                                    <option value="">— No Bed / Create New Below —</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="createNewBedCheck"
+                                           name="createNewBed" value="true" />
+                                    <label class="form-check-label fw-semibold" for="createNewBedCheck">
+                                        Create a new bed for this admission
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="newBedFields" class="col-12" style="display:none">
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Bed Number *</label>
+                                        <input name="newBedNumber" class="form-control" placeholder="e.g. A-101" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Department</label>
+                                        <select name="newBedDepartmentId" asp-items="ViewBag.DepartmentList" class="form-select">
+                                            <option value="">— None —</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Bed Type</label>
+                                        <select name="newBedTypeId" asp-items="ViewBag.BedTypeList" class="form-select">
+                                            <option value="">— Standard —</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="DateAdmission" class="form-label">Admission Date</label>
+                    <input asp-for="DateAdmission" class="form-control" type="date" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DateChirurgie" class="form-label">Surgery Date</label>
+                    <input asp-for="DateChirurgie" class="form-control" type="date" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ChirurgieProgramme" class="form-label">Scheduled Surgery</label>
+                    <input asp-for="ChirurgieProgramme" class="form-control" placeholder="e.g. Appendectomy" />
+                </div>
+                <div class="col-12">
+                    <div class="d-flex gap-4">
+                        <div class="form-check form-switch">
+                            <input asp-for="Televiseur" class="form-check-input" role="switch" />
+                            <label asp-for="Televiseur" class="form-check-label">TV in room</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input asp-for="Telephone" class="form-check-input" role="switch" />
+                            <label asp-for="Telephone" class="form-check-label">Phone in room</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-2"></i>Save Admission</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const checkbox = document.getElementById('createNewBedCheck');
+    const newBedFields = document.getElementById('newBedFields');
+    const bedSelect = document.getElementById('bedSelect');
+
+    checkbox.addEventListener('change', function () {
+        newBedFields.style.display = this.checked ? '' : 'none';
+        if (this.checked) bedSelect.value = '';
+    });
+
+    bedSelect.addEventListener('change', function () {
+        if (this.value) {
+            checkbox.checked = false;
+            newBedFields.style.display = 'none';
+        }
+    });
+</script>
+}

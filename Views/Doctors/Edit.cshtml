@@ -1,0 +1,45 @@
+@model HospitalNLH.Models.Doctor
+@{ ViewData["Title"] = "Edit Doctor"; ViewData["Breadcrumb"] = "Doctors / Edit"; }
+
+<div class="page-header">
+    <h1><i class="fas fa-user-edit me-2 text-primary"></i>Edit — @Model.FullName</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+</div>
+
+<div class="card" style="max-width:600px">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Prenom" class="form-label">First Name *</label>
+                    <input asp-for="Prenom" class="form-control" />
+                    <span asp-validation-for="Prenom" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Nom" class="form-label">Last Name *</label>
+                    <input asp-for="Nom" class="form-control" />
+                    <span asp-validation-for="Nom" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Specialite" class="form-label">Specialty</label>
+                    <input asp-for="Specialite" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Telephone" class="form-label">Phone</label>
+                    <input asp-for="Telephone" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label">Email</label>
+                    <input asp-for="Email" class="form-control" type="email" />
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-2"></i>Update</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

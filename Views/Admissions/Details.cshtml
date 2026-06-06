@@ -1,0 +1,72 @@
+@model HospitalNLH.Models.Admission
+@{ ViewData["Title"] = "Admission Details"; ViewData["Breadcrumb"] = "Admissions / Details"; }
+
+<div class="page-header">
+    <h1><i class="fas fa-bed me-2 text-primary"></i>Admission #@Model.Id</h1>
+    <div class="d-flex gap-2">
+        @if ((User.IsInRole("Admin") || User.IsInRole("Receptionist")) && Model.IsActive)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="fas fa-edit me-2"></i>Edit</a>
+        }
+        @if (User.IsInRole("Admin") && Model.IsActive)
+        {
+            <a asp-action="Discharge" asp-route-id="@Model.Id" class="btn btn-outline-success"><i class="fas fa-door-open me-2"></i>Discharge</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header px-4 py-3 fw-semibold"><i class="fas fa-clipboard-list text-primary me-2"></i>Admission Info</div>
+            <div class="card-body px-4">
+                <table class="table table-borderless table-sm mb-0">
+                    <tr><th class="text-muted fw-normal" style="width:150px">Status</th>
+                        <td>
+                            @if (Model.IsActive)
+                            { <span class="badge-status badge-active">Active</span> }
+                            else
+                            { <span class="badge-status badge-discharged">Discharged</span> }
+                        </td>
+                    </tr>
+                    <tr><th class="text-muted fw-normal">Admission Date</th><td>@(Model.DateAdmission?.ToString("MMMM d, yyyy") ?? "—")</td></tr>
+                    <tr><th class="text-muted fw-normal">Surgery Date</th><td>@(Model.DateChirurgie?.ToString("MMMM d, yyyy") ?? "—")</td></tr>
+                    <tr><th class="text-muted fw-normal">Discharge Date</th><td>@(Model.DateConge?.ToString("MMMM d, yyyy") ?? "—")</td></tr>
+                    <tr><th class="text-muted fw-normal">Surgery</th><td>@(Model.ChirurgieProgramme ?? "—")</td></tr>
+                    <tr><th class="text-muted fw-normal">TV</th><td>@(Model.Televiseur ? "Yes" : "No")</td></tr>
+                    <tr><th class="text-muted fw-normal">Phone</th><td>@(Model.Telephone ? "Yes" : "No")</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header px-4 py-3 fw-semibold"><i class="fas fa-user-injured text-primary me-2"></i>Patient</div>
+            <div class="card-body px-4">
+                @if (Model.Patient != null)
+                {
+                    <table class="table table-borderless table-sm mb-0">
+                        <tr><th class="text-muted fw-normal" style="width:110px">Name</th><td class="fw-semibold"><a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.Patient.Id">@Model.Patient.FullName</a></td></tr>
+                        <tr><th class="text-muted fw-normal">NSS</th><td>@(Model.Patient.NSS ?? "—")</td></tr>
+                        <tr><th class="text-muted fw-normal">Insurance</th><td>@(Model.Patient.Insurance?.NomCieAss ?? "—")</td></tr>
+                    </table>
+                }
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header px-4 py-3 fw-semibold"><i class="fas fa-procedures text-primary me-2"></i>Bed & Department</div>
+            <div class="card-body px-4">
+                @if (Model.Bed != null)
+                {
+                    <table class="table table-borderless table-sm mb-0">
+                        <tr><th class="text-muted fw-normal" style="width:110px">Bed #</th><td class="fw-semibold">@Model.Bed.NumLit</td></tr>
+                        <tr><th class="text-muted fw-normal">Type</th><td>@(Model.Bed.BedType?.NomType ?? "—")</td></tr>
+                        <tr><th class="text-muted fw-normal">Department</th><td>@(Model.Bed.Department?.NomDep ?? "—")</td></tr>
+                    </table>
+                }
+                else { <p class="text-muted mb-0">No bed assigned</p> }
+            </div>
+        </div>
+    </div>
+</div>
